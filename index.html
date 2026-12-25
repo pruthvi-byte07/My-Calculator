@@ -1,0 +1,335 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #F3F5F9;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .calculator {
+            width: 100%;
+            max-width: 450px;
+            background-color: white;
+            border: 2px solid #D8DEE9;
+            border-radius: 22px;
+            padding: 28px;
+            box-shadow: 0 8px 25px rgba(30, 50, 80, 0.12);
+        }
+
+        h1 {
+            text-align: center;
+            color: #243B53;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .display {
+            background-color: #EAF0F8;
+            border-radius: 14px;
+            padding: 18px;
+            margin-bottom: 22px;
+            min-height: 145px;
+        }
+
+        .label {
+            color: #526579;
+            font-size: 17px;
+            margin: 5px 0;
+        }
+
+        .number {
+            color: #183153;
+            font-size: 32px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+            margin: 8px 0 15px;
+        }
+        #second {
+            color: #183153;
+    font-size: 32px;
+    font-weight: bold;
+    display: block;
+    overflow-wrap: anywhere;
+    margin-top: 8px;
+}
+
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            min-height: 58px;
+            border: 1.5px solid #C8D2E0;
+            border-radius: 12px;
+            background-color: #FFFFFF;
+            color: #243B53;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #EAF0F8;
+        }
+
+        .clear {
+            background-color: #FCE5E3;
+            color: #B83232;
+            border-color: #F2B8B5;
+        }
+
+        .clear:hover {
+            background-color: #F8D2CF;
+        }
+
+        .operators {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .operators button {
+            background-color: #DCEBFA;
+            color: #174A7C;
+            border-color: #A9C9E8;
+        }
+
+        .operators button:hover {
+            background-color: #C8DDF3;
+        }
+
+        .equal {
+            width: 100%;
+            margin-top: 15px;
+            background-color: #DDF2E4;
+            color: #176B3A;
+            border: 1.5px solid #9ACDAA;
+        }
+
+        .equal:hover {
+            background-color: #C8E9D3;
+        }
+
+        .result {
+            background-color: #F1F5F9;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 22px;
+            color: #243B53;
+            font-size: 25px;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 400px) {
+            .calculator {
+                padding: 18px;
+            }
+
+            button {
+                font-size: 21px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                min-height: auto;
+                padding: 0;
+            }
+
+            .calculator {
+                box-shadow: none;
+                border: 2px solid #243B53;
+                max-width: 450px;
+                margin: 20px auto;
+            }
+
+            button {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .display, .result, .operators button,
+            .clear, .equal {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+    <h1>My Calculator</h1>
+
+    <div class="display">
+        <p class="label">First Number</p>
+        <div class="number" id="first">0</div>
+
+        <p class="label">Second Number</p>
+<div class="number" id="second">0</div>
+    </div>
+
+    <div class="keypad">
+
+        <button onclick="pressNumber('1')">1</button>
+        <button onclick="pressNumber('2')">2</button>
+        <button onclick="pressNumber('3')">3</button>
+
+        <button onclick="pressNumber('4')">4</button>
+        <button onclick="pressNumber('5')">5</button>
+        <button onclick="pressNumber('6')">6</button>
+
+        <button onclick="pressNumber('7')">7</button>
+        <button onclick="pressNumber('8')">8</button>
+        <button onclick="pressNumber('9')">9</button>
+
+        <button onclick="pressNumber('0')">0</button>
+        <button class="clear" onclick="clearAll()">Clear</button>
+
+    </div>
+
+    <div class="operators">
+        <button onclick="calculate('+')">+</button>
+        <button onclick="calculate('-')">−</button>
+        <button onclick="calculate('*')">×</button>
+        <button onclick="calculate('/')">÷</button>
+    </div>
+
+    <button class="equal" onclick="calculateResult()">=</button>
+
+    <div class="result">
+        Result: <span id="result">0</span>
+    </div>
+
+</div>
+
+<script>
+
+    let firstNumber = "";
+    let secondNumber = "";
+    let operator = "";
+    let resultShown = false;
+
+    function updateDisplay() {
+        document.getElementById("first").innerText =
+            firstNumber || "0";
+
+        document.getElementById("second").innerText =
+            secondNumber || "0";
+    }
+
+    function pressNumber(num) {
+
+        if (resultShown && operator === "") {
+            firstNumber = "";
+            secondNumber = "";
+            resultShown = false;
+            document.getElementById("result").innerText = "0";
+        }
+
+        if (operator === "") {
+            firstNumber += num;
+        } else {
+            secondNumber += num;
+        }
+
+        updateDisplay();
+    }
+
+    function calculate(op) {
+
+        if (firstNumber === "") {
+            return;
+        }
+
+        if (operator !== "" && secondNumber !== "") {
+            calculateResult();
+        }
+
+        operator = op;
+        resultShown = false;
+    }
+
+    function calculateResult() {
+
+        if (firstNumber === "" ||
+            secondNumber === "" ||
+            operator === "") {
+            return;
+        }
+
+        let a = Number(firstNumber);
+        let b = Number(secondNumber);
+        let answer;
+
+        if (operator === "+") {
+            answer = a + b;
+        }
+        else if (operator === "-") {
+            answer = a - b;
+        }
+        else if (operator === "*") {
+            answer = a * b;
+        }
+        else if (operator === "/") {
+
+            if (b === 0) {
+                document.getElementById("result").innerText =
+                    "Cannot divide by zero";
+                return;
+            }
+
+            answer = a / b;
+        }
+
+        answer = Number(answer.toPrecision(12));
+
+        document.getElementById("result").innerText = answer;
+
+        firstNumber = String(answer);
+        secondNumber = "";
+        operator = "";
+        resultShown = true;
+
+        updateDisplay();
+    }
+
+    function clearAll() {
+
+        firstNumber = "";
+        secondNumber = "";
+        operator = "";
+        resultShown = false;
+
+        document.getElementById("result").innerText = "0";
+
+        updateDisplay();
+    }
+
+</script>
+
+</body>
+</html>
